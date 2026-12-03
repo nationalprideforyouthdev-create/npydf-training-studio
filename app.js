@@ -50,7 +50,17 @@ function makeContent(d){
     {h:"15. Attendance, records and quality assurance",p:"Maintain an attendance register and retain assessment evidence in line with NPYDF record-keeping procedures. Obtain consent before collecting or sharing identifiable learner photographs, stories or personal details. Store learner records securely and restrict access to authorised personnel. Trainers should document reasonable adjustments, incidents requiring follow-up, assessment outcomes and improvements to the resource."},
     {h:"16. References, technical verification and disclaimer",p:"Before delivery, the trainer must add current references from relevant Zambian government departments, recognised training or professional bodies, approved technical standards and reputable subject-specific sources. Verify any legal, health, financial, agricultural, electrical, construction or safety advice with a qualified source before teaching it. This is an editable training framework, not an accredited qualification, technical certification or substitute for expert instruction. Course-specific procedures, local regulations and assessment standards must be checked and approved by the responsible NPYDF programme lead."}
   ];
-  return {title:course,programme:d.programme,meta:d,sections:sections};
+  const resourceSections={
+    "Complete training manual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+    "Trainer's guide":[0,1,2,3,4,5,6,7,8,15,16],
+    "Student workbook":[0,2,3,8,9,13,14],
+    "Daily lesson plans":[0,4,5,6,7,8,9,10,11,12,13,14],
+    "Assessment and examination":[0,2,9,10,11,12,13,15,16],
+    "Practical exercises":[0,2,5,6,7,8,9,11,12,13]
+  };
+  const selected=resourceSections[d.resourceType];
+  const outputSections=Array.isArray(selected)?selected.map(i=>sections[i]).filter(Boolean):sections;
+  return {title:course,programme:d.programme,meta:d,sections:outputSections};
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderDoc(doc){currentDoc=doc;$("previewTitle").textContent=doc.title;$("previewActions").classList.remove("hidden");$("preview").className="generated";$("preview").innerHTML='<h1>'+escapeHtml(doc.title)+'</h1><p><b>'+escapeHtml(doc.programme)+'</b> · '+escapeHtml(doc.meta.duration)+' · '+escapeHtml(doc.meta.level)+'</p><p><b>Prepared by:</b> '+escapeHtml(doc.meta.trainer)+'</p>'+doc.sections.map(s=>'<h2>'+escapeHtml(s.h)+'</h2>'+(s.p?'<p>'+escapeHtml(s.p)+'</p>':'')+(s.list?'<ul>'+s.list.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'')).join('')}
