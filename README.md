@@ -8,7 +8,7 @@ GitHub Pages: https://nationalprideforyouthdev-create.github.io/npydf-training-s
 ## Current features
 - Responsive dashboard and navigation
 - NPYDF course catalogue across five programme areas
-- Structured training resource generator
+- Expanded professional training resource builder with course profile, measurable outcomes, six detailed modules, facilitator notes, learner workbook prompts, practical exercises, case studies, knowledge assessment, suggested marking guide, competency rubric, evaluation form, learner action plan and quality-assurance guidance
 - A4 PDF export and browser printing
 - Document library (Firebase cloud storage when configured; otherwise local browser storage)
 - Firebase Authentication integration (requires a separate Firebase project)
