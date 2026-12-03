@@ -54,7 +54,27 @@ function makeContent(d){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderDoc(doc){currentDoc=doc;$("previewTitle").textContent=doc.title;$("previewActions").classList.remove("hidden");$("preview").className="generated";$("preview").innerHTML='<h1>'+escapeHtml(doc.title)+'</h1><p><b>'+escapeHtml(doc.programme)+'</b> · '+escapeHtml(doc.meta.duration)+' · '+escapeHtml(doc.meta.level)+'</p><p><b>Prepared by:</b> '+escapeHtml(doc.meta.trainer)+'</p>'+doc.sections.map(s=>'<h2>'+escapeHtml(s.h)+'</h2>'+(s.p?'<p>'+escapeHtml(s.p)+'</p>':'')+(s.list?'<ul>'+s.list.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ul>':'')).join('')}
-$("generatorForm").addEventListener("submit",e=>{e.preventDefault();const d={programme:$("programme").value,course:$("courseTitle").value.trim(),duration:$("duration").value.trim(),level:$("level").value,audience:$("audience").value.trim(),resourceType:$("resourceType").value,language:$("language").value,trainer:$("trainer").value.trim(),topics:$("topics").value.trim()};if(d.topics)d.course+=". Focus: "+d.topics;const doc=makeContent(d);doc.title=d.course;doc.createdAt=new Date().toISOString();renderDoc(doc)});
+$("generatorForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const btn=$("generatorForm").querySelector('button[type="submit"]');
+ const original=btn.textContent;
+ btn.disabled=true;btn.textContent="Building your training package…";
+ try{
+  const d={programme:$("programme").value,course:$("courseTitle").value.trim(),duration:$("duration").value.trim(),level:$("level").value,audience:$("audience").value.trim(),resourceType:$("resourceType").value,language:$("language").value,trainer:$("trainer").value.trim(),topics:$("topics").value.trim()};
+  if(!d.course)throw new Error("Please enter a course title.");
+  if(d.topics)d.course+=". Focus: "+d.topics;
+  const doc=makeContent(d);
+  doc.title=d.course;doc.createdAt=new Date().toISOString();
+  if(!doc.sections||!doc.sections.length)throw new Error("The training package could not be assembled. Please try again.");
+  renderDoc(doc);
+  $("previewTitle").textContent="Training package ready";
+ }catch(err){
+  console.error("NPYDF generator error:",err);
+  $("preview").className="empty-preview";
+  $("preview").innerHTML='<div>⚠️</div><b>Could not generate the training package</b><span>'+escapeHtml(err&&err.message?err.message:"Unexpected error. Please refresh and try again.")+'</span>';
+  $("previewActions").classList.add("hidden");
+ }finally{btn.disabled=false;btn.textContent=original}
+});
 function pdf(){if(!currentDoc)return;const {jsPDF}=window.jspdf;const pdf=new jsPDF();const m=16,w=178;let y=20;pdf.setFillColor(10,92,46);pdf.rect(0,0,210,38,"F");pdf.setTextColor(255,255,255);pdf.setFontSize(10);pdf.text("NATIONAL PRIDE FOR YOUTH DEVELOPMENT FOUNDATION",m,13);pdf.setFontSize(19);pdf.text("NPYDF TRAINING STUDIO",m,27);pdf.setTextColor(20,50,30);pdf.setFontSize(19);let title=pdf.splitTextToSize(currentDoc.title,w);y=55;pdf.text(title,m,y);y+=title.length*9+7;pdf.setFontSize(10);pdf.text(currentDoc.programme+" | "+currentDoc.meta.duration+" | "+currentDoc.meta.level,m,y);y+=9;pdf.text("Prepared by: "+currentDoc.meta.trainer,m,y);y+=14;pdf.setFontSize(11);currentDoc.sections.forEach(s=>{if(y>265){pdf.addPage();y=20}pdf.setTextColor(10,92,46);pdf.setFontSize(14);let h=pdf.splitTextToSize(s.h,w);pdf.text(h,m,y);y+=h.length*6+3;pdf.setTextColor(35,45,38);pdf.setFontSize(10);let lines=s.p?pdf.splitTextToSize(s.p,w):[];if(s.list)s.list.forEach(v=>lines.push(...pdf.splitTextToSize("• "+v,w-3)));lines.forEach(line=>{if(y>278){pdf.addPage();y=20}pdf.text(line,m,y);y+=5.3});y+=7});pdf.setFontSize(8);pdf.setTextColor(110,120,112);pdf.text("NPYDF · Chipata, Zambia",m,289);pdf.save(currentDoc.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf")}
 $("downloadPdf").onclick=pdf;$("printDocument").onclick=()=>window.print();$("saveDocument").onclick=async()=>{if(!currentDoc)return;const saved={...currentDoc,id:Date.now().toString()};try{if(db&&currentUser){await db.collection("users").doc(currentUser.uid).collection("trainingDocuments").doc(saved.id).set(saved)}else{docs.push(saved);localStorage.setItem("npydfTrainingDocs",JSON.stringify(docs))}$("docCount").textContent=docs.length+(currentUser&&db?1:0);alert("Document saved to your library.") ;loadDocuments()}catch(e){alert("Could not save: "+e.message)}};
 async function loadDocuments(){try{if(db&&currentUser){const snap=await db.collection("users").doc(currentUser.uid).collection("trainingDocuments").orderBy("createdAt","desc").get();docs=snap.docs.map(x=>x.data())}else docs=JSON.parse(localStorage.getItem("npydfTrainingDocs")||"[]")}catch(e){docs=[]} $("docCount").textContent=docs.length;renderLibrary()}
