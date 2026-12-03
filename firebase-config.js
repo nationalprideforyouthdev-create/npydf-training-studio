@@ -1,13 +1,11 @@
-// Paste the WEB APP configuration from your NEW, dedicated Firebase project here.
-// Do not use the NPYDF admin portal or PrideSpin Firebase project.
-// Do not put Firebase service-account private keys in this file.
-window.NPYDF_FIREBASE_CONFIG = null;
-// Example structure (replace every placeholder with your own Firebase web app values):
-// window.NPYDF_FIREBASE_CONFIG = {
-//   apiKey: "YOUR_WEB_API_KEY",
-//   authDomain: "YOUR-PROJECT.firebaseapp.com",
-//   projectId: "YOUR-NEW-PROJECT-ID",
-//   storageBucket: "YOUR-PROJECT.firebasestorage.app",
-//   messagingSenderId: "YOUR_SENDER_ID",
-//   appId: "YOUR_WEB_APP_ID"
-// };
+// Firebase web app configuration for the independent NPYDF Training Studio project.
+// This is public web-app configuration; never place service-account private keys here.
+window.NPYDF_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB32eSaXJrml7JuuSZ5JKh8KNjcHHzc0TQ",
+  authDomain: "npydf-training-studio.firebaseapp.com",
+  projectId: "npydf-training-studio",
+  storageBucket: "npydf-training-studio.firebasestorage.app",
+  messagingSenderId: "1075120241672",
+  appId: "1:1075120241672:web:16c65c592101e2e83f25bd",
+  measurementId: "G-Z7D62KF9RS"
+};
