@@ -86,8 +86,76 @@ $("generatorForm").addEventListener("submit",e=>{
   $("previewActions").classList.add("hidden");
  }finally{btn.disabled=false;btn.textContent=original}
 });
-function pdf(){if(!currentDoc)return;const {jsPDF}=window.jspdf;const pdf=new jsPDF();const m=16,w=178;let y=20;pdf.setFillColor(10,92,46);pdf.rect(0,0,210,38,"F");pdf.setTextColor(255,255,255);pdf.setFontSize(10);pdf.text("NATIONAL PRIDE FOR YOUTH DEVELOPMENT FOUNDATION",m,13);pdf.setFontSize(19);pdf.text("NPYDF TRAINING STUDIO",m,27);pdf.setTextColor(20,50,30);pdf.setFontSize(19);let title=pdf.splitTextToSize(currentDoc.title,w);y=55;pdf.text(title,m,y);y+=title.length*9+7;pdf.setFontSize(10);pdf.text(currentDoc.programme+" | "+currentDoc.meta.duration+" | "+currentDoc.meta.level,m,y);y+=9;pdf.text("Prepared by: "+currentDoc.meta.trainer,m,y);y+=14;pdf.setFontSize(11);currentDoc.sections.forEach(s=>{if(y>265){pdf.addPage();y=20}pdf.setTextColor(10,92,46);pdf.setFontSize(14);let h=pdf.splitTextToSize(s.h,w);pdf.text(h,m,y);y+=h.length*6+3;pdf.setTextColor(35,45,38);pdf.setFontSize(10);let lines=s.p?pdf.splitTextToSize(s.p,w):[];if(s.list)s.list.forEach(v=>lines.push(...pdf.splitTextToSize("• "+v,w-3)));lines.forEach(line=>{if(y>278){pdf.addPage();y=20}pdf.text(line,m,y);y+=5.3});y+=7});pdf.setFontSize(8);pdf.setTextColor(110,120,112);pdf.text("NPYDF · Chipata, Zambia",m,289);pdf.save(currentDoc.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".pdf")}
-$("downloadPdf").onclick=pdf;$("printDocument").onclick=()=>window.print();$("saveDocument").onclick=async()=>{if(!currentDoc)return;const saved={...currentDoc,id:Date.now().toString()};try{if(db&&currentUser){await db.collection("users").doc(currentUser.uid).collection("trainingDocuments").doc(saved.id).set(saved)}else{docs.push(saved);localStorage.setItem("npydfTrainingDocs",JSON.stringify(docs))}$("docCount").textContent=docs.length+(currentUser&&db?1:0);alert("Document saved to your library.") ;loadDocuments()}catch(e){alert("Could not save: "+e.message)}};
+function pdf(){
+ if(!currentDoc)return;
+ if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF service is not available. Please check your internet connection and try again.");return}
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+ const pageW=210,pageH=297,left=18,right=18,contentW=pageW-left-right;
+ const green=[10,92,46],gold=[245,197,24],ink=[35,45,38],muted=[105,116,108];
+ const meta=currentDoc.meta||{};
+ const safe=(v)=>String(v??"").replace(/\s+/g," ").trim();
+ const title=safe(currentDoc.title)||"NPYDF Training Resource";
+ const programme=safe(currentDoc.programme);
+ const resource=safe(meta.resourceType)||"Training resource";
+ const date=new Date().toLocaleDateString("en-ZM",{year:"numeric",month:"long",day:"numeric"});
+ doc.setProperties({title:title,subject:resource+" - "+programme,author:"National Pride for Youth Development Foundation",creator:"NPYDF Training Studio"});
+ // Professional cover page
+ doc.setFillColor(...green);doc.rect(0,0,pageW,88,"F");
+ doc.setFillColor(...gold);doc.rect(0,88,pageW,3,"F");
+ doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(11);
+ doc.text("NATIONAL PRIDE FOR YOUTH DEVELOPMENT FOUNDATION",left,25);
+ doc.setFontSize(22);doc.text("NPYDF TRAINING STUDIO",left,42);
+ doc.setFont("helvetica","normal");doc.setFontSize(10);
+ doc.text("BUILDING A PRIDE OF EMPOWERED YOUTHS",left,54);
+ doc.setTextColor(...green);doc.setFont("helvetica","bold");doc.setFontSize(21);
+ const titleLines=doc.splitTextToSize(title,contentW);
+ doc.text(titleLines,left,119);
+ let cy=119+titleLines.length*10+8;
+ doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(resource.toUpperCase(),left,cy);cy+=13;
+ doc.setDrawColor(...gold);doc.setLineWidth(1);doc.line(left,cy,left+45,cy);cy+=12;
+ doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor(...ink);
+ [["Programme",programme],["Duration",safe(meta.duration)],["Level",safe(meta.level)],["Target participants",safe(meta.audience)],["Training language",safe(meta.language)],["Prepared by",safe(meta.trainer)]].forEach(([k,v])=>{
+   if(v){doc.setFont("helvetica","bold");doc.text(k+":",left,cy);doc.setFont("helvetica","normal");const lines=doc.splitTextToSize(v,contentW-43);doc.text(lines,left+43,cy);cy+=Math.max(7,lines.length*5.5)}
+ });
+ doc.setTextColor(...muted);doc.setFontSize(9);doc.text("Chipata, Zambia",left,270);doc.text("Generated "+date,left,277);
+ // Content pages
+ doc.addPage();let y=22;
+ const addPageHeader=()=>{doc.setFillColor(...green);doc.rect(0,0,pageW,12,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text("NPYDF TRAINING STUDIO",left,8);doc.setTextColor(...ink);y=23};
+ const ensure=(height)=>{if(y+height>278){doc.addPage();addPageHeader()}};
+ addPageHeader();
+ (Array.isArray(currentDoc.sections)?currentDoc.sections:[]).forEach(section=>{
+   const heading=safe(section.h);
+   const paragraph=safe(section.p);
+   const items=Array.isArray(section.list)?section.list:[];
+   const headingLines=doc.splitTextToSize(heading,contentW);
+   ensure(headingLines.length*7+10);
+   doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...green);
+   doc.text(headingLines,left,y);y+=headingLines.length*6.5+3;
+   if(paragraph){
+     doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(...ink);
+     const lines=doc.splitTextToSize(paragraph,contentW);
+     lines.forEach(line=>{ensure(5.4);doc.text(line,left,y);y+=5.2});
+     y+=3;
+   }
+   items.forEach(item=>{
+     const lines=doc.splitTextToSize("- "+safe(item),contentW-4);
+     lines.forEach((line,index)=>{ensure(5.4);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(...ink);doc.text(line,left+(index?4:0),y);y+=5.2});
+     y+=1.2;
+   });
+   y+=5;
+ });
+ // Consistent footer and page numbers on all content pages
+ const total=doc.getNumberOfPages();
+ for(let p=2;p<=total;p++){
+   doc.setPage(p);doc.setDrawColor(220,226,221);doc.line(left,284,pageW-right,284);
+   doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...muted);
+   doc.text("NPYDF | Chipata, Zambia",left,290);
+   doc.text("Page "+(p-1)+" of "+(total-1),pageW-right,290,{align:"right"});
+ }
+ const filename=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"npydf-training-resource";
+ doc.save(filename+".pdf");
+}$("downloadPdf").onclick=pdf;$("printDocument").onclick=()=>window.print();$("saveDocument").onclick=async()=>{if(!currentDoc)return;const saved={...currentDoc,id:Date.now().toString()};try{if(db&&currentUser){await db.collection("users").doc(currentUser.uid).collection("trainingDocuments").doc(saved.id).set(saved)}else{docs.push(saved);localStorage.setItem("npydfTrainingDocs",JSON.stringify(docs))}$("docCount").textContent=docs.length+(currentUser&&db?1:0);alert("Document saved to your library.") ;loadDocuments()}catch(e){alert("Could not save: "+e.message)}};
 async function loadDocuments(){try{if(db&&currentUser){const snap=await db.collection("users").doc(currentUser.uid).collection("trainingDocuments").orderBy("createdAt","desc").get();docs=snap.docs.map(x=>x.data())}else docs=JSON.parse(localStorage.getItem("npydfTrainingDocs")||"[]")}catch(e){docs=[]} $("docCount").textContent=docs.length;renderLibrary()}
 function renderLibrary(){const host=$("libraryList");if(!docs.length){host.innerHTML='<div class="empty-preview"><div>▣</div><b>No documents saved yet</b><span>Generate a training resource and save it here.</span></div>';return}host.innerHTML=docs.map((d,i)=>'<div class="document-row"><div class="doc-icon">📄</div><div><b>'+escapeHtml(d.title)+'</b><span>'+escapeHtml(d.programme)+' · '+new Date(d.createdAt).toLocaleDateString()+'</span></div><button data-open="'+i+'">Open</button></div>').join("");host.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{renderDoc(docs[Number(b.dataset.open)]);showView("generator")})}
 function renderCourses(){const host=$("courseGrid");host.innerHTML=allCourses.map(c=>'<article class="course-card"><span class="tag">'+escapeHtml(c.programme)+'</span><h3>'+escapeHtml(c.title)+'</h3><p>Build a structured learning resource with outcomes, modules, practical exercises and assessment activities.</p><button class="btn outline" data-course="'+escapeHtml(c.title)+'" data-programme="'+escapeHtml(c.programme)+'">Create material →</button></article>').join("");host.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>{$("courseTitle").value=b.dataset.course;$("programme").value=b.dataset.programme;showView("generator")})}
