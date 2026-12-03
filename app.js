@@ -51,12 +51,13 @@ function makeContent(d){
     {h:"16. References, technical verification and disclaimer",p:"Before delivery, the trainer must add current references from relevant Zambian government departments, recognised training or professional bodies, approved technical standards and reputable subject-specific sources. Verify any legal, health, financial, agricultural, electrical, construction or safety advice with a qualified source before teaching it. This is an editable training framework, not an accredited qualification, technical certification or substitute for expert instruction. Course-specific procedures, local regulations and assessment standards must be checked and approved by the responsible NPYDF programme lead."}
   ];
   const resourceSections={
-    "Complete training manual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
-    "Trainer's guide":[0,1,2,3,4,5,6,7,8,15,16],
-    "Student workbook":[0,2,3,8,9,13,14],
-    "Daily lesson plans":[0,4,5,6,7,8,9,10,11,12,13,14],
-    "Assessment and examination":[0,2,9,10,11,12,13,15,16],
-    "Practical exercises":[0,2,5,6,7,8,9,11,12,13]
+    "Complete training manual":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],
+    "Trainer's guide":[0,1,2,3,4,5,6,7,8,9,10,11,12,15,20,21],
+    "Student workbook":[0,2,3,6,7,8,9,10,11,13,14,18,19],
+    "Daily lesson plans":[0,4,5,6,7,8,9,10,11,12,18,20,21],
+    "Assessment and examination":[0,2,6,7,8,9,10,11,15,16,17,18,19,21],
+    "Practical exercises":[0,2,5,6,7,8,9,10,11,12,14,17,19,21],
+    "Complete training package":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]
   };
   const selected=resourceSections[d.resourceType];
   const outputSections=Array.isArray(selected)?selected.map(i=>sections[i]).filter(Boolean):sections;
