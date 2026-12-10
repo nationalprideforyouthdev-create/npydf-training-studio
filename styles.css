@@ -16,3 +16,18 @@
 .course-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .course-card-actions .btn{font-size:11px;padding:10px 12px}
 @media(max-width:600px){.course-detail-meta,.course-detail-columns{grid-template-columns:1fr}.course-details{padding:16px}.course-detail-head h2{font-size:20px}}
+
+.notes-layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.note-form h2,.notes-list-panel h2{font-size:18px;margin:0 0 16px}
+.note-form label{margin:12px 0}
+.note-actions,.note-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notes-list{display:grid;gap:12px}
+.notes-empty{padding:25px 12px;text-align:center;color:var(--muted);font-size:13px;background:#f5f8f5;border-radius:10px}
+.note-card{border:1px solid var(--line);border-radius:11px;padding:14px}
+.note-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.note-card h3{font-size:14px;margin:0 0 5px;color:var(--green)}
+.note-card-top span{font-size:10px;color:var(--muted)}
+.note-card p{font-size:12px;line-height:1.65;white-space:normal;overflow-wrap:anywhere;margin:12px 0 2px}
+.note-card-actions button{border:1px solid var(--line);background:white;border-radius:7px;padding:6px 9px;font-size:10px}
+.note-card-actions button:last-child{color:#a33}
+@media(max-width:800px){.notes-layout{grid-template-columns:1fr}}
